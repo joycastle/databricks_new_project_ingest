@@ -24,7 +24,7 @@ targets:
       host: https://dbc-bf935b9d-2503.cloud.databricks.com/
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     run_as:
-      service_principal_name: afe4e881-5ed1-4844-8224-46badeee983c
+      service_principal_name: 6d0ccec3-3bee-4a17-8b25-1b56d9561401
     variables:
       dlt_catalog: staging
       dlt_schema: new_project_dlt
@@ -37,7 +37,7 @@ targets:
       host: https://dbc-4a768b19-5f37.cloud.databricks.com/
       root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
     run_as:
-      service_principal_name: 566bb196-b154-4d5f-bed2-afc327da060b
+      service_principal_name: ce187c9e-f5ba-4e43-8d9f-3d10dbb2d21f
     variables:
       dlt_catalog: common
       dlt_schema: new_project_dlt
