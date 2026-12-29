@@ -9,6 +9,8 @@ targets:
           configuration:
             catalog: ${var.dlt_catalog}
             target: ${var.dlt_schema}
+            env: "staging"
+            trigger_interval: 60 seconds
             aws_msk_broker_list: ${var.dlt_kafka_broker}
             start_offset: ${var.start_offset}
             spark.databricks.delta.autoCompact.enabled: "false"

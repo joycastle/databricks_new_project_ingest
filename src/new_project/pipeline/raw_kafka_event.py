@@ -3,12 +3,15 @@
 import dlt
 from pyspark.sql.functions import col, current_timestamp, to_date
 
+env = spark.conf.get("env", 'staging')
+trigger_interval = spark.conf.get("trigger_interval", '180 seconds')
+
 # 声明表
 dlt.create_streaming_table(
     name="raw_kafka_event",
     comment="raw events from Kafka topic",
     table_properties={
-        "quality": f"{quality}",
+        "quality": "bronze",
         "delta.autoOptimize.optimizeWrite": "true",
         "delta.autoOptimize.autoCompact": "true",
         "pipelines.reset.allowed": "true" if env == 'staging' else "false",
@@ -41,9 +44,9 @@ def raw_kafka_event(topic: str, start_offset: str = "latest"):
     )
 
 # 分流写入表
-# 工作室：
-# 项目名称：
-# 负责人：
+# 工作室：麦趣工作室
+# 项目名称：last-swarm
+# 负责人：宪伟
 @dlt.append_flow(target="raw_kafka_event", name="raw_kafka_event_last_swarm")
 def raw_kafka_event_last_swarm():
     return raw_kafka_event(topic = "ta_last-swarm")
