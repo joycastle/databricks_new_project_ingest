@@ -23,7 +23,7 @@ targets:
           photon: false
           continuous: false
           development: true
-          edition: CORE
+          edition: Advanced
           channel: CURRENT
           permissions:
             - group_name: Developer
