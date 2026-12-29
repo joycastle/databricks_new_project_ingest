@@ -36,10 +36,18 @@ jobs:
           test -n "$DATABRICKS_CLIENT_ID"
           test -n "$DATABRICKS_CLIENT_SECRET"
       - uses: databricks/setup-cli@main
+      - name: Configure Databricks OAuth scopes
+        run: |
+          cat > ~/.databrickscfg <<EOF
+          [staging-ci]
+          host = https://dbc-bf935b9d-2503.cloud.databricks.com/
+          auth_type = oauth-m2m
+          scopes = workspace,pipelines,access-management
+          EOF
       - name: Validate staging bundle
-        run: databricks bundle validate --target "$BUNDLE_TARGET"
+        run: databricks bundle validate --target "$BUNDLE_TARGET" --profile staging-ci
       - name: Deploy staging pipeline
-        run: databricks bundle deploy --target "$BUNDLE_TARGET" --auto-approve
+        run: databricks bundle deploy --target "$BUNDLE_TARGET" --profile staging-ci --auto-approve
         working-directory: .
       - name: Start staging pipeline
-        run: databricks bundle run --target "$BUNDLE_TARGET" --restart --no-wait databricks_new_project_ingest
+        run: databricks bundle run --target "$BUNDLE_TARGET" --profile staging-ci --restart --no-wait databricks_new_project_ingest
