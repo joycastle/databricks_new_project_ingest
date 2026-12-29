@@ -57,5 +57,3 @@ def dlt_ods_event() :
     df = df.select(*select_column)
 
     return df
-
-dlt_ods_event()
