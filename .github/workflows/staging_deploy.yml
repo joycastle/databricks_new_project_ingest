@@ -1,0 +1,45 @@
+name: Staging deployment
+
+on:
+  push:
+    branches:
+      - staging
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: databricks_new_project_ingest_staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_TARGET: staging
+      DATABRICKS_AUTH_TYPE: oauth-m2m
+      DATABRICKS_CLIENT_ID: ${{ secrets.STAGING_SP_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.STAGING_SP_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check deployment ref
+        run: test "$GITHUB_REF" = refs/heads/staging
+      # 把 databricks.yml 里的 __DATABRICKS_BUNDLE_ENV__ 占位符替换成实际 env
+      - uses: falnyr/replace-env-vars-action@v1.3.2
+        env:
+          DATABRICKS_BUNDLE_ENV: staging
+        with:
+          filename: databricks.yml
+      - name: Check deployment settings
+        run: |
+          test -n "$DATABRICKS_CLIENT_ID"
+          test -n "$DATABRICKS_CLIENT_SECRET"
+      - uses: databricks/setup-cli@main
+      - name: Validate staging bundle
+        run: databricks bundle validate --target "$BUNDLE_TARGET"
+      - name: Deploy staging pipeline
+        run: databricks bundle deploy --target "$BUNDLE_TARGET" --auto-approve
+        working-directory: .
+      - name: Start staging pipeline
+        run: databricks bundle run --target "$BUNDLE_TARGET" --restart --no-wait databricks_new_project_ingest
