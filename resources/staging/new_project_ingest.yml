@@ -31,7 +31,7 @@ targets:
                 path: ../../src/new_project/pipeline/dlt_ods_event.py
           serverless: false
           photon: false
-          continuous: false
+          continuous: true
           development: true
           edition: CORE
           channel: CURRENT

@@ -29,7 +29,7 @@ targets:
       dlt_catalog: staging
       dlt_schema: new_project_dlt
       dlt_kafka_broker: "b-2.staging-hay.vu95p0.c10.kafka.us-east-1.amazonaws.com:9092,b-1.staging-hay.vu95p0.c10.kafka.us-east-1.amazonaws.com:9092"
-      start_offset: latest
+      start_offset: earliest
 
   prod:
     mode: production
@@ -42,4 +42,4 @@ targets:
       dlt_catalog: common
       dlt_schema: new_project_dlt
       dlt_kafka_broker: "b-1.prod-hay.2r7hy2.c10.kafka.us-east-1.amazonaws.com:9092,b-2.prod-hay.2r7hy2.c10.kafka.us-east-1.amazonaws.com:9092,b-4.prod-hay.2r7hy2.c10.kafka.us-east-1.amazonaws.com:9092"
-      start_offset: latest
+      start_offset: earliest

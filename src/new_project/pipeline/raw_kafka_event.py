@@ -5,6 +5,7 @@ from pyspark.sql.functions import col, current_timestamp, to_date
 
 env = spark.conf.get("env", 'staging')
 trigger_interval = spark.conf.get("trigger_interval", '180 seconds')
+start_offset = spark.conf.get("start_offset", "earliest")
 
 # 声明表
 dlt.create_streaming_table(
@@ -22,7 +23,7 @@ dlt.create_streaming_table(
 )
 
 # 声明写入方法
-def raw_kafka_event(topic: str, start_offset: str = "latest"):
+def raw_kafka_event(topic: str):
     return (
         spark.readStream.format("kafka")
         .option("subscribe", topic)
@@ -47,6 +48,6 @@ def raw_kafka_event(topic: str, start_offset: str = "latest"):
 # 工作室：麦趣工作室
 # 项目名称：last-swarm
 # 负责人：宪伟
-@dlt.append_flow(target="raw_kafka_event", name="raw_kafka_event_last_swarm")
+@dlt.append_flow(target = "raw_kafka_event", name = "raw_kafka_event_last_swarm")
 def raw_kafka_event_last_swarm():
     return raw_kafka_event(topic = "ta_last-swarm")
