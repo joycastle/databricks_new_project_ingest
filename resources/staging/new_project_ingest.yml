@@ -14,22 +14,12 @@ targets:
             aws_msk_broker_list: ${var.dlt_kafka_broker}
             start_offset: ${var.start_offset}
             spark.databricks.delta.autoCompact.enabled: "false"
-          clusters:
-            - label: default
-              node_type_id: m-fleet.xlarge
-              driver_node_type_id: r-fleet.xlarge
-              aws_attributes:
-                availability: ON_DEMAND
-              autoscale:
-                min_workers: 1
-                max_workers: 4
-                mode: ENHANCED
           libraries:
             - notebook:
                 path: ../../src/new_project/pipeline/raw_kafka_event.py
             - notebook:
                 path: ../../src/new_project/pipeline/dlt_ods_event.py
-          serverless: false
+          serverless: true
           photon: false
           continuous: false
           development: true
