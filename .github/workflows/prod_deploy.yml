@@ -25,12 +25,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check tag and main history
+      - name: Check deployment ref
         run: |
-          case "$GITHUB_REF" in
-            refs/tags/v*) ;;
-            *) exit 1 ;;
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
+            push:refs/tags/v*) ;;
+            workflow_dispatch:refs/heads/main) ;;
+            *)
+              echo "Invalid deployment ref: $GITHUB_REF"
+              exit 1
+              ;;
           esac
+      
           git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
           git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
       # 把 databricks.yml 里的 __DATABRICKS_BUNDLE_ENV__ 占位符替换成实际 env
