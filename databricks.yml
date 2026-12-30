@@ -1,0 +1,45 @@
+bundle:
+  name: databricks_new_project_ingest
+
+include:
+  - resources/__DATABRICKS_BUNDLE_ENV__/*.yml
+
+variables:
+  dlt_is_debug:
+    default: false
+    description: Whether to run Delta Live Tables in debug mode.
+  dlt_catalog:
+    description: Target catalog for this workspace.
+  dlt_schema:
+    description: Target schema for this workspace.
+  dlt_kafka_broker:
+    description: MSK bootstrap brokers for this environment.
+  start_offset:
+    description: Kafka offsets used when the pipeline starts without a checkpoint.
+
+targets:
+  staging:
+    default: true
+    workspace:
+      host: https://dbc-bf935b9d-2503.cloud.databricks.com/
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: 6d0ccec3-3bee-4a17-8b25-1b56d9561401
+    variables:
+      dlt_catalog: staging
+      dlt_schema: new_project_dlt
+      dlt_kafka_broker: "b-2.staging-hay.vu95p0.c10.kafka.us-east-1.amazonaws.com:9092,b-1.staging-hay.vu95p0.c10.kafka.us-east-1.amazonaws.com:9092"
+      start_offset: earliest
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-4a768b19-5f37.cloud.databricks.com/
+      root_path: /Workspace/Shared/.bundle/${bundle.name}/${bundle.target}
+    run_as:
+      service_principal_name: ce187c9e-f5ba-4e43-8d9f-3d10dbb2d21f
+    variables:
+      dlt_catalog: common
+      dlt_schema: new_project_dlt
+      dlt_kafka_broker: "b-1.prod-hay.2r7hy2.c10.kafka.us-east-1.amazonaws.com:9092,b-2.prod-hay.2r7hy2.c10.kafka.us-east-1.amazonaws.com:9092,b-4.prod-hay.2r7hy2.c10.kafka.us-east-1.amazonaws.com:9092"
+      start_offset: earliest
