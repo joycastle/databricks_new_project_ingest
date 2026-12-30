@@ -1,0 +1,61 @@
+name: Production deployment
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: databricks_new_project_ingest_prod
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      BUNDLE_TARGET: prod
+      DATABRICKS_AUTH_TYPE: oauth-m2m
+      DATABRICKS_CLIENT_ID: ${{ secrets.PROD_SP_CLIENT_ID }}
+      DATABRICKS_CLIENT_SECRET: ${{ secrets.PROD_SP_CLIENT_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check tag and main history
+        run: |
+          case "$GITHUB_REF" in
+            refs/tags/v*) ;;
+            *) exit 1 ;;
+          esac
+          git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+      # 把 databricks.yml 里的 __DATABRICKS_BUNDLE_ENV__ 占位符替换成实际 env
+      - uses: falnyr/replace-env-vars-action@v1.3.2
+        env:
+          DATABRICKS_BUNDLE_ENV: prod
+        with:
+          filename: databricks.yml
+      - name: Check deployment settings
+        run: |
+          test -n "$DATABRICKS_CLIENT_ID" 
+          test -n "$DATABRICKS_CLIENT_SECRET"
+      - uses: databricks/setup-cli@main
+      - name: Configure Databricks OAuth scopes
+        run: |
+          cat > ~/.databrickscfg <<EOF
+          [prod-ci]
+          host = https://dbc-4a768b19-5f37.cloud.databricks.com/
+          auth_type = oauth-m2m
+          scopes = workspace,pipelines,access-management
+          EOF
+      - name: Validate production bundle
+        run: databricks bundle validate --target "$BUNDLE_TARGET" --profile prod-ci
+      - name: Deploy production pipeline
+        run: databricks bundle deploy --target "$BUNDLE_TARGET" --profile prod-ci
+        working-directory: .
+      - name: Start production pipeline
+        run: databricks bundle run --target "$BUNDLE_TARGET" --profile prod-ci --restart --no-wait databricks_new_project_ingest
