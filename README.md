@@ -1,5 +1,7 @@
 # databricks_new_project_ingest
 
+## **【不再使用这个项目】** ##
+
 本仓库集中维护新项目的 Kafka 埋点接入。多个项目共用一条 Databricks Pipeline，按 Topic 分别读取事件，写入同一张 RAW 表，再解析为统一的 ODS 表。当前已定义 Last Swarm 的接入流程。
 
 **当前状态**　staging 已配置资源和自动部署流程。首次运行前需要补齐 RAW 脚本中的三个变量。prod 已配置部署目标和工作流，尚无 Pipeline 资源。
